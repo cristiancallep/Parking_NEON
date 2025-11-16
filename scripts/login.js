@@ -143,26 +143,55 @@ function loginUser(data) {
     submitBtn.disabled = true;
     submitBtn.innerHTML = '<span>Iniciando sesión...</span>';
     
-    // Simular petición al servidor
-    setTimeout(() => {
-        // Simulación de login exitoso
-        console.log('Login exitoso con:', data);
-
-        // Guardar o limpiar sesión si "recordarme" está activado
-        if (data.remember) {
-            localStorage.setItem('rememberUser', data.email);
+    // URL del backend PHP
+    const apiUrl = 'http://localhost/ENTREGA1/backend/api/login.php';
+    
+    // Preparar los datos
+    const datosParaEnviar = {
+        email: data.email,
+        contrasena: data.password
+    };
+    
+    // Enviar la solicitud al servidor
+    fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(datosParaEnviar),
+        credentials: 'include' // Importante para que se envíen las cookies de sesión
+    })
+    .then(response => response.json())
+    .then(resultado => {
+        if (resultado.success) {
+            // Login exitoso - la sesión está guardada en el servidor
+            console.log('Login exitoso:', resultado);
+            
+            // Guardar o limpiar "recordarme" si está activado
+            if (data.remember) {
+                localStorage.setItem('rememberUser', data.email);
+            } else {
+                localStorage.removeItem('rememberUser');
+            }
+            
+            // Redirigir al dashboard
+            setTimeout(() => {
+                window.location.href = 'dashboard.html';
+            }, 500);
         } else {
-            localStorage.removeItem('rememberUser');
+            // Error en el login
+            showError(emailInput, resultado.message || 'Error al iniciar sesión');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<span>Iniciar Sesión</span>';
         }
-
-        // Redirigir directamente al dashboard (ruta relativa)
-        window.location.href = 'dashboard.html';
-
-        // En caso de que la redirección no ocurra inmediatamente, restauramos el botón
+    })
+    .catch(error => {
+        // Error de conexión
+        console.error('Error:', error);
+        showError(emailInput, 'Error de conexión. Verifica que el backend esté activo.');
         submitBtn.disabled = false;
         submitBtn.innerHTML = '<span>Iniciar Sesión</span>';
-
-    }, 1500);
+    });
 }
 
 // Cargar email guardado si existe

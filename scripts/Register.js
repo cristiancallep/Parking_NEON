@@ -366,7 +366,7 @@ form.addEventListener('submit', (e) => {
     }
 });
 
-// Función simulada de envío
+// Función para enviar el registro al backend
 function submitForm(data) {
     const submitBtn = form.querySelector('.btn-submit');
     
@@ -374,33 +374,65 @@ function submitForm(data) {
     submitBtn.disabled = true;
     submitBtn.innerHTML = '<span>Creando cuenta...</span>';
     
-    // // Simular petición al servidor
-    // setTimeout(() => {
-    // // Simulación de registro exitoso
-    // alert('¡Cuenta creada exitosamente! Bienvenido a Parking Neon');
-
-    // Redirigir al login (solo si el formulario fue válido y el registro simulado fue exitoso)
-    window.location.href = 'login.html';
-        
-        // Restaurar botón
+    // URL del backend PHP (ajusta si es necesario)
+    const apiUrl = 'http://localhost/ENTREGA1/backend/api/register.php';
+    
+    // Preparar los datos con el nombre correcto para la base de datos
+    const datosParaEnviar = {
+        nombre: data.nombre,
+        apellidos: data.apellidos,
+        telefono: data.telefono,
+        direccion: data.direccion,
+        email: data.email,
+        contrasena: data.password // Nota: se envía como 'contrasena' no 'password'
+    };
+    
+    // Enviar la solicitud al servidor
+    fetch(apiUrl, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(datosParaEnviar)
+    })
+    .then(response => response.json())
+    .then(resultado => {
+        if (resultado.success) {
+            // Registro exitoso
+            alert('¡Cuenta creada exitosamente! Bienvenido a Parking Neon');
+            
+            // Limpiar formulario
+            form.reset();
+            
+            // Limpiar clases de validación
+            const inputs = form.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.classList.remove('valid', 'error');
+            });
+            
+            // Resetear requisitos de contraseña
+            Object.values(requirements).forEach(req => {
+                req.classList.remove('met');
+            });
+            
+            // Redirigir al login
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 1500);
+        } else {
+            // Error en el registro
+            showError(emailInput, resultado.message || 'Error al registrar la cuenta');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<span>Crear Cuenta</span>';
+        }
+    })
+    .catch(error => {
+        // Error de conexión
+        console.error('Error:', error);
+        showError(emailInput, 'Error de conexión. Verifica que el backend esté activo.');
         submitBtn.disabled = false;
         submitBtn.innerHTML = '<span>Crear Cuenta</span>';
-        
-        // Limpiar formulario
-        form.reset();
-        
-        // Limpiar clases de validación
-        const inputs = form.querySelectorAll('input');
-        inputs.forEach(input => {
-            input.classList.remove('valid', 'error');
-        });
-        
-        // Resetear requisitos de contraseña
-        Object.values(requirements).forEach(req => {
-            req.classList.remove('met');
-        });
-        
-    // }, 2000);
+    });
 }
 
 // Prevenir pegado en el campo de confirmar contraseña
