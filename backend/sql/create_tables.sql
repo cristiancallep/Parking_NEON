@@ -5,6 +5,21 @@
 
 USE neonparking;
 
+-- Tabla de usuarios / operadores
+CREATE TABLE IF NOT EXISTS usuarios (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    apellidos VARCHAR(100) NOT NULL,
+    telefono VARCHAR(15),
+    direccion_parqueadero VARCHAR(255),
+    correo_electronico VARCHAR(150) NOT NULL UNIQUE,
+    contrasena_hash VARCHAR(255) NOT NULL,
+    rol ENUM('admin', 'operador') NOT NULL DEFAULT 'operador',
+    estado ENUM('activo', 'inactivo') NOT NULL DEFAULT 'activo',
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
 -- Tabla de configuración del parqueadero
 CREATE TABLE IF NOT EXISTS configuracion_parqueadero (
     id INT PRIMARY KEY AUTO_INCREMENT,
@@ -52,14 +67,6 @@ CREATE TABLE IF NOT EXISTS pagos (
     fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (id_entrada_vehiculo) REFERENCES entradas_vehiculos(id) ON DELETE CASCADE
 );
-
--- Índices para mejor rendimiento
-CREATE INDEX idx_entradas_operador ON entradas_vehiculos(id_operador);
-CREATE INDEX idx_entradas_placa ON entradas_vehiculos(placa);
-CREATE INDEX idx_entradas_estado ON entradas_vehiculos(estado);
-CREATE INDEX idx_entradas_fecha ON entradas_vehiculos(fecha_entrada);
-CREATE INDEX idx_pagos_fecha ON pagos(fecha_salida);
-CREATE INDEX idx_pagos_entrada ON pagos(id_entrada_vehiculo);
 
 -- Insertar configuración por defecto
 INSERT IGNORE INTO configuracion_parqueadero 

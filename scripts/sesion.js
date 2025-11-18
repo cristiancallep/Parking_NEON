@@ -1,5 +1,5 @@
 // Configuración de la API (definida una vez globalmente para evitar redeclaraciones)
-window.API_BASE = window.API_BASE || 'http://localhost/ENTREGA1/backend/api';
+window.API_BASE = window.API_BASE || '../backend/api';
 
 // Variable global para almacenar datos del usuario
 let usuarioActual = null;

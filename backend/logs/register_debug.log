@@ -1,0 +1,5 @@
+
+--- 2025-11-18 18:07:16 ---------------------
+REMOTE_ADDR: ::1
+REQUEST_METHOD: POST
+RAW_BODY: {"nombre":"Cristian","apellidos":"Calle","telefono":"3006019744","direccion":"calle 25 # 58 DD 145","email":"crisscp99@gmail.com","contrasena":"35035060ccC*"}

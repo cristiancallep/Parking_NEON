@@ -374,8 +374,8 @@ function submitForm(data) {
     submitBtn.disabled = true;
     submitBtn.innerHTML = '<span>Creando cuenta...</span>';
     
-    // URL del backend PHP (ajusta si es necesario)
-    const apiUrl = 'http://localhost/ENTREGA1/backend/api/register.php';
+    // URL del backend PHP (ruta relativa, funciona en cualquier servidor)
+    const apiUrl = '../backend/api/register.php';
     
     // Preparar los datos con el nombre correcto para la base de datos
     const datosParaEnviar = {

@@ -46,7 +46,7 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 }
 
 // Buscar el usuario en la base de datos por email
-$sql_buscar = "SELECT id, nombre, apellidos, correo_electronico, contrasena_hash, activo FROM usuarios WHERE correo_electronico = ?";
+$sql_buscar = "SELECT id, nombre, apellidos, correo_electronico, contrasena_hash, estado FROM usuarios WHERE correo_electronico = ?";
 $stmt_buscar = $conexion->prepare($sql_buscar);
 
 if (!$stmt_buscar) {
@@ -79,7 +79,7 @@ $usuario = $resultado->fetch_assoc();
 $stmt_buscar->close();
 
 // Verificar si el usuario está activo
-if (!$usuario['activo']) {
+if ($usuario['estado'] !== 'activo') {
     http_response_code(403); // 403 = Forbidden (prohibido)
     echo json_encode([
         'success' => false,
