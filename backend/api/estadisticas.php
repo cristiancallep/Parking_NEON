@@ -69,23 +69,21 @@ $moneda = $config['moneda'] ?? 'COP';
 
 // 1. Carros actualmente adentro
 $sql_carros_activos = "SELECT COUNT(*) as total FROM entradas_vehiculos 
-                       WHERE id_operador = ? AND estado = 'activo' AND tipo_vehiculo = 'carro'";
+                       WHERE estado = 'activo' AND tipo_vehiculo = 'carro'";
     $stmt = $conexion->prepare($sql_carros_activos);
-    $stmt->bind_param("i", $id_operador);
     $stmt->execute();
     $carros_adentro = $stmt->get_result()->fetch_assoc()['total'];
     $stmt->close();
 
 // 2. Motos actualmente adentro
 $sql_motos_activas = "SELECT COUNT(*) as total FROM entradas_vehiculos 
-                      WHERE id_operador = ? AND estado = 'activo' AND tipo_vehiculo = 'moto'";
+                      WHERE estado = 'activo' AND tipo_vehiculo = 'moto'";
     $stmt = $conexion->prepare($sql_motos_activas);
-    $stmt->bind_param("i", $id_operador);
     $stmt->execute();
     $motos_adentro = $stmt->get_result()->fetch_assoc()['total'];
     $stmt->close();
 
-// 3. Total de vehículos hoy
+// 3. Total de vehículos hoy (del operador actual)
 $sql_hoy = "SELECT COUNT(*) as total FROM entradas_vehiculos 
             WHERE id_operador = ? AND DATE(fecha_entrada) = CURDATE()";
     $stmt = $conexion->prepare($sql_hoy);
@@ -94,7 +92,7 @@ $sql_hoy = "SELECT COUNT(*) as total FROM entradas_vehiculos
     $total_hoy = $stmt->get_result()->fetch_assoc()['total'];
     $stmt->close();
 
-// 4. Ingresos del día
+// 4. Ingresos del día (del operador actual)
 $sql_ingresos_hoy = "SELECT COALESCE(SUM(monto_total), 0) as total FROM pagos p
                      INNER JOIN entradas_vehiculos ev ON p.id_entrada_vehiculo = ev.id
                      WHERE ev.id_operador = ? AND DATE(p.fecha_salida) = CURDATE()";
@@ -104,7 +102,7 @@ $sql_ingresos_hoy = "SELECT COALESCE(SUM(monto_total), 0) as total FROM pagos p
     $ingresos_hoy = $stmt->get_result()->fetch_assoc()['total'];
     $stmt->close();
 
-// 5. Ingresos de la semana
+// 5. Ingresos de la semana (del operador actual)
 $sql_ingresos_semana = "SELECT COALESCE(SUM(monto_total), 0) as total FROM pagos p
                         INNER JOIN entradas_vehiculos ev ON p.id_entrada_vehiculo = ev.id
                         WHERE ev.id_operador = ? AND WEEK(p.fecha_salida) = WEEK(NOW()) AND YEAR(p.fecha_salida) = YEAR(NOW())";
