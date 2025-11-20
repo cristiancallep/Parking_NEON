@@ -18,13 +18,13 @@ async function verificarSesion() {
             window.usuarioActual = resultado.usuario;
             return true;
         } else {
-            // No hay sesión activa, redirigir a login
-            window.location.href = 'login.html';
+            // No hay sesión activa, redirigir al index
+            window.location.href = '../index.html';
             return false;
         }
     } catch (error) {
         console.error('Error al verificar sesión:', error);
-        window.location.href = 'login.html';
+        window.location.href = '../index.html';
         return false;
     }
 }
@@ -40,13 +40,13 @@ async function cerrarSesion() {
         const resultado = await response.json();
         
         if (resultado.success) {
-            // Sesión cerrada, redirigir a login
-            window.location.href = 'login.html';
+            // Sesión cerrada, redirigir al index
+            window.location.href = '../index.html';
         }
     } catch (error) {
         console.error('Error al cerrar sesión:', error);
         // Incluso si hay error, intentar redirigir
-        window.location.href = 'login.html';
+        window.location.href = '../index.html';
     }
 }
 

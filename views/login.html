@@ -121,6 +121,18 @@
         </div>
     </div>
 
+    <script>
+        // Verificar que se accede desde el index
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const fromIndex = urlParams.get('from') === 'index';
+            
+            // Si no viene del index, redirigir al index
+            if (!fromIndex) {
+                window.location.href = '../index.html';
+            }
+        });
+    </script>
     <script src="../scripts/login.js"></script>
 </body>
 </html>
