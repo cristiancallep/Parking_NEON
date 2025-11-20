@@ -1,10 +1,6 @@
 <?php
 session_start();
-	date_default_timezone_set('America/Bogota');
-
-// Habilitar errores temporalmente para depuración (deshabilitado por seguridad)
-ini_set('display_errors', '0');
-error_reporting(E_ALL);
+date_default_timezone_set('America/Bogota');
 
 // Permitir solicitudes desde el frontend
 header('Access-Control-Allow-Origin: *');
@@ -136,4 +132,3 @@ if ($stmt_insertar->execute()) {
 
 $stmt_insertar->close();
 $conexion->close();
-?>
