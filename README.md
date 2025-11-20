@@ -1,214 +1,490 @@
-# Parking_NEON
+# Parking NEON
 
-Sistema de gestión de estacionamiento desarrollado con tecnología NEON.
+Sistema web de gestión para parqueaderos de barrio. Permite el control de entradas, salidas, cobros automáticos y administración de tarifas en tiempo real.
 
-##  Índice
-- [Configuración para Colaboradores](#configuración-para-colaboradores)
-- [Flujo de Trabajo](#flujo-de-trabajo)
-- [Solución de Problemas](#solución-de-problemas)
+## Tabla de Contenidos
+
+- [Características](#características)
+- [Tecnologías](#tecnologías)
+- [Requisitos Previos](#requisitos-previos)
+- [Instalación](#instalación)
+- [Configuración](#configuración)
+- [Estructura del Proyecto](#estructura-del-proyecto)
+- [Base de Datos](#base-de-datos)
+- [Uso](#uso)
+- [Desarrollo](#desarrollo)
+- [Contribución](#contribución)
+- [Licencia](#licencia)
 - [Contacto](#contacto)
 
 ---
 
-##  Configuración para Colaboradores
+## Características
 
-### 1. Requisitos Previos
-- Git instalado en tu sistema
-- Cuenta de GitHub
-- Acceso como colaborador al repositorio
-
-### 2. Verificar Acceso al Repositorio
-1. Ve a: `https://github.com/cristiancallep/Parking_NEON`
-2. Si puedes ver el repositorio, tienes acceso ✅
-3. Si aparece "404" o no puedes verlo, contacta al propietario para ser agregado como colaborador
-
-### 3. Configurar Git (Primera vez)
-```bash
-# Configurar tu identidad en Git
-git config --global user.name "Tu Nombre Completo"
-git config --global user.email "tu-email@ejemplo.com"
-
-# Verificar configuración
-git config --global user.name
-git config --global user.email
-```
-
-### 4. Configurar Autenticación
-
-#### Opción A: Token de Acceso Personal (Recomendado)
-
-1. **Crear Token Personal:**
-   - Ve a GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic)
-   - Click en "Generate new token (classic)"
-   - Nombre: `Parking_NEON_Access`
-   - Expiración: 90 days (o sin expiración)
-   - Scopes: Selecciona `repo` (acceso completo a repositorios)
-   - Click "Generate token"
-   - ** COPIA EL TOKEN INMEDIATAMENTE** (solo se muestra una vez)
-
-2. **Usar el Token:**
-   ```bash
-   # Al hacer push por primera vez, Git pedirá credenciales:
-   Username: tu_usuario_github
-   Password: ghp_xxxxxxxxxxxxxxxxxxxx (pega tu token aquí)
-   ```
-
-#### Opción B: SSH (Alternativa)
-
-1. **Generar clave SSH:**
-   ```bash
-   ssh-keygen -t ed25519 -C "tu-email@ejemplo.com"
-   # Presiona Enter para ubicación por defecto
-   # Presiona Enter para sin contraseña (opcional)
-   ```
-
-2. **Agregar clave a GitHub:**
-   ```bash
-   # Copiar clave pública
-   cat ~/.ssh/id_ed25519.pub
-   # En Windows: type %USERPROFILE%\.ssh\id_ed25519.pub
-   ```
-   - Ve a GitHub → Settings → SSH and GPG keys → New SSH key
-   - Pega la clave pública
-
-3. **Configurar repositorio para SSH:**
-   ```bash
-   git remote set-url origin git@github.com:cristiancallep/Parking_NEON.git
-   ```
+- **Gestión de Vehículos**: Registro rápido de entradas y salidas con búsqueda por placa
+- **Cálculo Automático**: Tarifas calculadas según tiempo de estancia
+- **Dashboard en Tiempo Real**: Visualización de ocupación, ingresos y estadísticas
+- **Configuración Flexible**: Edición de tarifas y capacidades del parqueadero
+- **Sistema de Usuarios**: Autenticación con roles (admin/operador)
+- **Métodos de Pago**: Soporte para efectivo, tarjeta y transferencia
+- **Historial Completo**: Registro detallado de todas las operaciones
+- **Reportes Diarios**: Estadísticas de ingresos y flujo de vehículos
 
 ---
 
-##  Flujo de Trabajo
+## Tecnologías
+
+### Backend
+- PHP 8.2+
+- MySQL / MariaDB
+- Apache 2.4+ (XAMPP)
+
+### Frontend
+- HTML5
+- CSS3 (diseño responsive con tema neon)
+- JavaScript ES6+
+- Fetch API
+
+### Herramientas
+- Git para control de versiones
+- phpMyAdmin para administración de base de datos
+
+---
+
+## Requisitos Previos
+
+- **XAMPP** (Apache 2.4+ y MySQL 5.7+) o servidor LAMP/WAMP
+- **PHP** 8.0 o superior
+- **MySQL** 5.7 o superior
+- **Git** para clonar el repositorio
+- Navegador web moderno (Chrome, Firefox, Edge)
+
+---
+
+## Instalación
 
 ### 1. Clonar el Repositorio
+
 ```bash
-# Con HTTPS (usando token)
+# Con HTTPS
 git clone https://github.com/cristiancallep/Parking_NEON.git
 
-# Con SSH (si configuraste SSH)
+# Con SSH
 git clone git@github.com:cristiancallep/Parking_NEON.git
 
-# Entrar al directorio
+# Navegar al directorio
 cd Parking_NEON
 ```
 
-### 2. Trabajar con Ramas (Flujo Recomendado)
+### 2. Configurar el Servidor
+
+**Para XAMPP:**
+```bash
+# Copiar el proyecto a htdocs
+cp -r Parking_NEON C:/xampp/htdocs/
+# O mover el directorio clonado directamente a C:/xampp/htdocs/
+```
+
+Iniciar Apache y MySQL desde el panel de control de XAMPP.
+
+### 3. Configurar la Base de Datos
+
+1. Acceder a phpMyAdmin: `http://localhost/phpmyadmin`
+
+2. Crear la base de datos:
+```sql
+CREATE DATABASE neonparking CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+```
+
+3. Importar el esquema:
+```bash
+# Desde la línea de comandos
+mysql -u root -p neonparking < backend/sql/create_tables.sql
+
+# O importar manualmente desde phpMyAdmin
+```
+
+### 4. Configurar Conexión a la Base de Datos
+
+Editar `backend/config/Database.php` si es necesario:
+
+```php
+private $host = "localhost";
+private $db_name = "neonparking";
+private $username = "root";
+private $password = "";
+```
+
+---
+
+## Configuración
+
+---
+
+## Configuración
+
+### Variables de Entorno
+
+El sistema utiliza configuración por defecto que puede modificarse en:
+- `backend/config/Database.php`: Configuración de conexión a MySQL
+- `backend/config/sesion.php`: Configuración de sesiones PHP
+
+### Configuración Inicial del Parqueadero
+
+Al instalar, el sistema crea una configuración por defecto:
+- Cupos para carros: 100
+- Cupos para motos: 50
+- Tarifa horaria carros: $5,000 COP
+- Tarifa horaria motos: $2,000 COP
+- Tarifa mínima carros: $5,000 COP
+- Tarifa mínima motos: $2,000 COP
+
+Estos valores pueden modificarse desde el panel de configuración del sistema.
+
+---
+
+## Estructura del Proyecto
+
+```
+Parking_NEON/
+├── index.html                  # Landing page
+├── DATABASE.md                 # Documentación de base de datos
+├── README.md                   # Este archivo
+│
+├── assets/                     # Recursos estáticos
+│   ├── car-icon.svg
+│   ├── motorcycle-icon.svg
+│   ├── eye-icon.svg
+│   ├── eye-closed.svg
+│   ├── logoP.png
+│   └── logoParking.png
+│
+├── backend/
+│   ├── api/                    # Endpoints de la API
+│   │   ├── actualizar-configuracion.php
+│   │   ├── buscar-vehiculo.php
+│   │   ├── estadisticas.php
+│   │   ├── login.php
+│   │   ├── logout.php
+│   │   ├── obtener-configuracion.php
+│   │   ├── obtener-vehiculos.php
+│   │   ├── register.php
+│   │   ├── registrar-entrada.php
+│   │   ├── registrar-salida.php
+│   │   └── verificar-sesion.php
+│   │
+│   ├── config/                 # Configuración
+│   │   ├── Database.php        # Conexión a BD
+│   │   └── sesion.php          # Configuración de sesiones
+│   │
+│   └── sql/
+│       └── create_tables.sql   # Esquema de base de datos
+│
+├── scripts/                    # JavaScript
+│   ├── configuracion.js
+│   ├── dashboard-actualizado.js
+│   ├── login.js
+│   ├── Register.js
+│   ├── registrar-entrada-new.js
+│   ├── registrar-salida-new.js
+│   └── sesion.js
+│
+├── styles/                     # Hojas de estilo
+│   ├── configuracion.css
+│   ├── dashboard.css
+│   ├── index.css
+│   ├── login.css
+│   ├── Register.css
+│   ├── registrar-entrada.css
+│   └── registrar-salida.css
+│
+└── views/                      # Páginas HTML
+    ├── configuracion.html      # Panel de configuración
+    ├── dashboard.html          # Dashboard principal
+    ├── login.html              # Inicio de sesión
+    ├── Register.html           # Registro de usuarios
+    ├── registrar-entrada.html  # Registro de entrada
+    └── registrar-salida.html   # Registro de salida
+```
+
+---
+
+## Base de Datos
+
+El sistema utiliza 4 tablas principales:
+
+### `usuarios`
+Almacena operadores y administradores del sistema.
+
+### `configuracion_parqueadero`
+Configuración global (tarifas, capacidades, moneda).
+
+### `entradas_vehiculos`
+Registro de entradas de vehículos al parqueadero.
+
+### `pagos`
+Registro de pagos y salidas de vehículos.
+
+**Para documentación completa del modelo de datos, consultar [DATABASE.md](DATABASE.md)**
+
+---
+
+## Uso
+
+### Acceso al Sistema
+
+1. Abrir navegador y navegar a: `http://localhost/Parking_NEON`
+2. Hacer clic en "Login"
+3. Registrarse como nuevo usuario o iniciar sesión
+
+### Flujo de Trabajo
+
+#### 1. Registrar Entrada
+- Dashboard > Registrar Entrada
+- Ingresar placa del vehículo
+- Seleccionar tipo (carro/moto)
+- Opcionalmente agregar color, marca, modelo
+- Confirmar registro
+
+#### 2. Visualizar Vehículos Activos
+- El dashboard muestra en tiempo real los vehículos dentro del parqueadero
+- Se actualiza automáticamente cada 20 segundos
+
+#### 3. Registrar Salida
+- Dashboard > Registrar Salida
+- Buscar vehículo por placa
+- Sistema calcula automáticamente el monto a cobrar
+- Seleccionar método de pago
+- Ingresar monto recibido (para efectivo)
+- Confirmar pago y registrar salida
+
+#### 4. Configurar Tarifas
+- Dashboard > Configuración (ícono de engranaje)
+- Editar tarifas horarias y mínimas
+- Modificar capacidades del parqueadero
+- Guardar cambios
+
+### Roles de Usuario
+
+- **Operador**: Puede registrar entradas/salidas y consultar estadísticas
+- **Administrador**: Además de lo anterior, puede modificar configuración del parqueadero
+
+---
+
+## Desarrollo
+
+### Configurar Entorno de Desarrollo
+
+```bash
+# Clonar repositorio
+git clone https://github.com/cristiancallep/Parking_NEON.git
+cd Parking_NEON
+
+# Crear rama para desarrollo
+git checkout -b feature/nueva-funcionalidad
+
+# Instalar base de datos de desarrollo
+mysql -u root -p neonparking < backend/sql/create_tables.sql
+```
+
+### Estructura de Branches
+
+- `main`: Producción estable
+- `backend-setup`: Desarrollo backend
+- `feature/*`: Nuevas características
+- `fix/*`: Correcciones de bugs
+
+### Convenciones de Código
+
+#### PHP
+- PSR-12 para estilo de código
+- Usar prepared statements para todas las consultas
+- Validar y sanitizar inputs del usuario
+- Manejo de errores con try-catch
+
+#### JavaScript
+- ES6+ features
+- Async/await para operaciones asíncronas
+- Nombres descriptivos de funciones y variables
+- Comentarios para lógica compleja
+
+#### CSS
+- Metodología BEM para clases
+- Variables CSS para colores y medidas
+- Mobile-first responsive design
+
+### Commits
+
+Usar convención de commits semánticos:
+
+```bash
+feat: agregar módulo de reportes mensuales
+fix: corregir cálculo de tarifas para estadías mayores a 24h
+docs: actualizar documentación de API
+style: aplicar formato a archivos CSS
+refactor: reorganizar estructura de carpetas
+test: agregar pruebas unitarias para cálculo de tarifas
+chore: actualizar dependencias
+```
+
+---
+
+## Contribución
+
+### Flujo de Trabajo para Colaboradores
+## Contribución
+
+### Flujo de Trabajo para Colaboradores
+
+#### 1. Configurar Git (Primera vez)
+
+```bash
+# Configurar identidad
+git config --global user.name "Tu Nombre"
+git config --global user.email "tu-email@ejemplo.com"
+
+# Verificar configuración
+git config --list
+```
+
+#### 2. Autenticación
+
+**Opción A: Token de Acceso Personal (Recomendado)**
+
+1. GitHub > Settings > Developer settings > Personal access tokens
+2. Generate new token (classic)
+3. Seleccionar scope: `repo`
+4. Copiar y guardar el token de forma segura
+5. Usar el token como password al hacer push
+
+**Opción B: SSH**
+
+```bash
+# Generar clave SSH
+ssh-keygen -t ed25519 -C "tu-email@ejemplo.com"
+
+# Copiar clave pública
+cat ~/.ssh/id_ed25519.pub
+
+# Agregar en GitHub > Settings > SSH and GPG keys
+```
+
+#### 3. Flujo de Trabajo
+
 ```bash
 # 1. Actualizar repositorio local
-git pull origin main
+git pull origin backend-setup
 
-# 2. Crear nueva rama para tu feature
-git checkout -b feature/nombre-de-tu-feature
+# 2. Crear rama para nueva feature
+git checkout -b feature/descripcion-corta
 
-# 3. Hacer cambios en el código
-# ... editar archivos ...
+# 3. Realizar cambios en el código
 
-# 4. Verificar cambios
+# 4. Revisar cambios
 git status
 git diff
 
-# 5. Agregar cambios al staging
+# 5. Preparar commit
 git add .
-# O agregar archivos específicos:
-# git add archivo1.js archivo2.css
 
 # 6. Hacer commit
-git commit -m "feat: descripción clara del cambio"
+git commit -m "feat: descripción del cambio"
 
-# 7. Subir rama al repositorio
-git push origin feature/nombre-de-tu-feature
+# 7. Subir cambios
+git push origin feature/descripcion-corta
 
 # 8. Crear Pull Request en GitHub
-# Ve a GitHub y crea el PR desde tu rama hacia main
 ```
 
-### 3. Convenciones de Commits
-Usa prefijos descriptivos en tus commits:
-```bash
-git commit -m "feat: agregar nueva funcionalidad de parking"
-git commit -m "fix: corregir bug en cálculo de tarifas"
-git commit -m "docs: actualizar documentación"
-git commit -m "style: corregir formato de código"
-git commit -m "refactor: reorganizar estructura de archivos"
-git commit -m "test: agregar pruebas unitarias"
-```
+### Guías de Contribución
+
+1. **Seguir las convenciones de código** establecidas en el proyecto
+2. **Escribir commits descriptivos** usando convención semántica
+3. **Probar cambios localmente** antes de hacer push
+4. **Documentar nuevas features** en código y README si es necesario
+5. **Actualizar DATABASE.md** si se modifican tablas o esquema
 
 ---
 
-## 🔧 Solución de Problemas
+## Solución de Problemas
 
-### Error: "Permission denied" o "403 Forbidden"
+### Error: Permission denied (403)
 
-1. **Verificar que eres colaborador:**
-   - Contacta a `cristiancallep` para ser agregado al repositorio
+**Causa**: No tienes permisos de colaborador o token inválido
 
-2. **Verificar autenticación:**
-   ```bash
-   # Probar conexión
-   git ls-remote origin
-   
-   # Si falla, reconfigura las credenciales
-   git config --global --unset user.password
-   ```
-
-3. **Token expirado:**
-   - Genera un nuevo token en GitHub
-   - Usa el nuevo token en la próxima autenticación
-
-### Error: "Could not resolve host"
+**Solución**:
 ```bash
-# Verificar conexión a internet y DNS
-ping github.com
+# Verificar acceso
+git ls-remote origin
 
-# Verificar configuración del remoto
+# Verificar configuración
 git remote -v
+
+# Regenerar token en GitHub si expiró
 ```
 
-### Error: "Your branch is behind"
-```bash
-# Actualizar tu rama local
-git pull origin main
+### Error: Your branch is behind
 
-# Si hay conflictos, resuélvelos y luego:
+**Solución**:
+```bash
+# Actualizar rama local
+git pull origin backend-setup
+
+# Si hay conflictos, resolverlos manualmente
+# Luego:
 git add .
-git commit -m "resolve: conflictos resueltos"
-git push origin tu-rama
+git commit -m "resolve: merge conflicts"
 ```
 
-### Restablecer Configuración
-```bash
-# Verificar configuración actual
-git config --list
+### Error: Could not connect to database
 
-# Reconfigurar remoto si es necesario
-git remote set-url origin https://github.com/cristiancallep/Parking_NEON.git
+**Causa**: MySQL no está corriendo o credenciales incorrectas
 
-# Verificar
-git remote -v
-```
+**Solución**:
+1. Verificar que Apache y MySQL estén corriendo en XAMPP
+2. Verificar credenciales en `backend/config/Database.php`
+3. Verificar que la base de datos `neonparking` exista
 
----
+### Error: Session not found
 
-##  Contacto
+**Causa**: Sesión expirada o no iniciada
 
-**Propietario del Repositorio:** cristiancallep  
-**Email:** cristiancallepp@gmail.com
-
-### ¿Necesitas ayuda?
-1. Revisa esta guía completa
-2. Busca en Issues del repositorio si tu problema ya fue reportado
-3. Contacta al propietario del repositorio
+**Solución**:
+1. Cerrar sesión y volver a iniciar
+2. Verificar que las cookies estén habilitadas
+3. Limpiar caché del navegador
 
 ---
 
-##  Notas Importantes
+## Licencia
 
--  **Nunca compartas tu token de acceso personal**
--  Siempre haz `git pull` antes de empezar a trabajar
--  Usa ramas para nuevas features (no trabajar directamente en `main`)
--  Escribe commits descriptivos y claros
--  Prueba tu código antes de hacer push
+Este proyecto es de uso privado. Todos los derechos reservados.
 
 ---
 
-**¡Listo para contribuir! **
+## Contacto
+
+**Propietario**: Cristian Calle  
+**Email**: crisscp99@gmail.com  
+**GitHub**: [@cristiancallep](https://github.com/cristiancallep)
+
+### Soporte
+
+- **Reportar bugs**: Crear issue en GitHub con etiqueta `bug`
+- **Solicitar features**: Crear issue con etiqueta `enhancement`
+- **Preguntas**: Usar discussions en GitHub o contactar por email
+
+---
+
+## Notas Importantes
+
+- **Seguridad**: Nunca compartir tokens de acceso o credenciales
+- **Base de Datos**: Realizar backups regulares antes de cambios importantes
+- **Producción**: Cambiar credenciales por defecto antes de deployment
+- **Testing**: Probar en entorno local antes de hacer push
+- **Documentación**: Mantener actualizada con cada cambio significativo
+
+---
+
+**Versión**: 1.0.0  
+**Última actualización**: Noviembre 2025
