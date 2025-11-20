@@ -28,28 +28,26 @@ if (!isset($_SESSION['usuario_id'])) {
 
 // Obtener parámetro de filtro si existe
 $filtro = $_GET['filtro'] ?? 'activos';
-$id_operador = $_SESSION['usuario_id'];
 
-// Construir la consulta según el filtro
+// Construir la consulta según el filtro (sin filtrar por operador - mostrar todos los vehículos del parqueadero)
 if ($filtro === 'activos') {
     $sql = "SELECT id, placa, tipo_vehiculo, color_vehiculo, fecha_entrada, hora_entrada, observaciones 
             FROM entradas_vehiculos 
-            WHERE id_operador = ? AND estado = 'activo'
+            WHERE estado = 'activo'
             ORDER BY fecha_entrada DESC, hora_entrada DESC
-            LIMIT 50";
+            LIMIT 100";
 } elseif ($filtro === 'hoy') {
     $sql = "SELECT id, placa, tipo_vehiculo, color_vehiculo, fecha_entrada, hora_entrada, observaciones 
             FROM entradas_vehiculos 
-            WHERE id_operador = ? AND DATE(fecha_entrada) = CURDATE() AND estado = 'completado'
+            WHERE DATE(fecha_entrada) = CURDATE() AND estado = 'completado'
             ORDER BY fecha_entrada DESC, hora_entrada DESC
-            LIMIT 50";
+            LIMIT 100";
 } else {
     // Todos
     $sql = "SELECT id, placa, tipo_vehiculo, color_vehiculo, fecha_entrada, hora_entrada, observaciones 
             FROM entradas_vehiculos 
-            WHERE id_operador = ?
             ORDER BY fecha_entrada DESC, hora_entrada DESC
-            LIMIT 50";
+            LIMIT 100";
 }
 
 $stmt = $conexion->prepare($sql);
@@ -63,7 +61,6 @@ if (!$stmt) {
     exit();
 }
 
-$stmt->bind_param("i", $id_operador);
 $stmt->execute();
 $resultado = $stmt->get_result();
 

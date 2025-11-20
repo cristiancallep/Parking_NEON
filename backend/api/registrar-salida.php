@@ -1,6 +1,10 @@
 <?php
+// Mostrar errores para debug
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
 session_start();
-    date_default_timezone_set('America/Bogota');
+date_default_timezone_set('America/Bogota');
 
 // Permitir solicitudes desde el frontend
 header('Access-Control-Allow-Origin: *');
@@ -31,34 +35,28 @@ if (!isset($_SESSION['usuario_id'])) {
 $datos = json_decode(file_get_contents("php://input"), true);
 
 // Validar que los datos no estén vacíos
-if (!isset($datos['placa'])) {
+if (!isset($datos['id_entrada'])) {
     http_response_code(400);
     echo json_encode([
         'success' => false,
-        'message' => 'La placa es obligatoria'
+        'message' => 'El ID de entrada es obligatorio'
     ]);
     exit();
 }
 
 // Obtener los datos
-$placa = trim(strtoupper($datos['placa']));
-$monto_pagado = isset($datos['monto_pagado']) ? floatval($datos['monto_pagado']) : 0;
+$id_entrada = intval($datos['id_entrada']);
 $metodo_pago = trim($datos['metodo_pago'] ?? 'efectivo');
+$monto_recibido = isset($datos['monto_recibido']) ? floatval($datos['monto_recibido']) : 0;
+$observaciones = trim($datos['observaciones'] ?? '');
 $id_operador = $_SESSION['usuario_id'];
 
-// Validar placa
-if (empty($placa)) {
-    http_response_code(400);
-    echo json_encode([
-        'success' => false,
-        'message' => 'La placa no puede estar vacía'
-    ]);
-    exit();
-}
+// Verificar que la entrada existe y está activa
+$sql_buscar = "SELECT id, placa, tipo_vehiculo, fecha_entrada, hora_entrada 
+               FROM entradas_vehiculos 
+               WHERE id = ? AND estado = 'activo' 
+               LIMIT 1";
 
-// Buscar la entrada activa del vehículo
-$sql_buscar = "SELECT id, tipo_vehiculo, fecha_entrada, hora_entrada FROM entradas_vehiculos 
-               WHERE placa = ? AND estado = 'activo' LIMIT 1";
 $stmt_buscar = $conexion->prepare($sql_buscar);
 
 if (!$stmt_buscar) {
@@ -70,7 +68,7 @@ if (!$stmt_buscar) {
     exit();
 }
 
-$stmt_buscar->bind_param("s", $placa);
+$stmt_buscar->bind_param("i", $id_entrada);
 $stmt_buscar->execute();
 $resultado_buscar = $stmt_buscar->get_result();
 
@@ -78,7 +76,7 @@ if ($resultado_buscar->num_rows === 0) {
     http_response_code(404);
     echo json_encode([
         'success' => false,
-        'message' => 'No se encontró un vehículo activo con esa placa'
+        'message' => 'No se encontró la entrada del vehículo o ya fue procesada'
     ]);
     $stmt_buscar->close();
     $conexion->close();
@@ -86,46 +84,57 @@ if ($resultado_buscar->num_rows === 0) {
 }
 
 $entrada = $resultado_buscar->fetch_assoc();
-$id_entrada = $entrada['id'];
+$placa = $entrada['placa'];
 $tipo_vehiculo = $entrada['tipo_vehiculo'];
+
+// Obtener configuración del parqueadero (tarifas)
+$sql_config = "SELECT tarifa_horaria_carro, tarifa_horaria_moto, tarifa_minima_carro, tarifa_minima_moto, moneda 
+               FROM configuracion_parqueadero LIMIT 1";
+$result_config = $conexion->query($sql_config);
+$config = $result_config->fetch_assoc();
+
+$tarifa_por_hora = ($tipo_vehiculo === 'carro') 
+    ? floatval($config['tarifa_horaria_carro']) 
+    : floatval($config['tarifa_horaria_moto']);
+
+$tarifa_minima = ($tipo_vehiculo === 'carro') 
+    ? floatval($config['tarifa_minima_carro']) 
+    : floatval($config['tarifa_minima_moto']);
 
 // Calcular tiempo de estancia
 $fecha_entrada_str = $entrada['fecha_entrada'] . ' ' . $entrada['hora_entrada'];
+$fecha_salida = date('Y-m-d');
+$hora_salida = date('H:i:s');
+$fecha_salida_str = $fecha_salida . ' ' . $hora_salida;
+
 $fecha_entrada_obj = new DateTime($fecha_entrada_str);
-$fecha_salida_obj = new DateTime(); // Ahora
+$fecha_salida_obj = new DateTime($fecha_salida_str);
 $intervalo = $fecha_entrada_obj->diff($fecha_salida_obj);
 
-// Calcular horas (incluyendo días)
-$horas_totales = ($intervalo->days * 24) + $intervalo->h + ($intervalo->i / 60);
+// Calcular tiempo total
+$dias = $intervalo->days;
+$horas = $intervalo->h;
+$minutos = $intervalo->i;
+
+$horas_totales = ($dias * 24) + $horas + ($minutos / 60);
 $horas_estacionado = round($horas_totales, 2);
 
-// Obtener tarifa según tipo de vehículo
-$sql_tarifa = "SELECT tarifa_carro_hora, tarifa_moto_hora FROM configuracion_parqueadero LIMIT 1";
-$result_tarifa = $conexion->query($sql_tarifa);
-$config = $result_tarifa->fetch_assoc();
-
-$tarifa_por_hora = ($tipo_vehiculo === 'carro') ? $config['tarifa_carro_hora'] : $config['tarifa_moto_hora'];
+$minutos_estancia = ($dias * 24 * 60) + ($horas * 60) + $minutos;
 
 // Calcular monto
-$subtotal = $horas_estacionado * $tarifa_por_hora;
-$subtotal = max($subtotal, $tarifa_por_hora); // Mínimo 1 hora
+$subtotal = $horas_totales * $tarifa_por_hora;
+$subtotal = max($subtotal, $tarifa_minima);
+
+// Redondear a múltiplos de 50 (moneda más pequeña en Colombia)
+$subtotal = round($subtotal / 50) * 50;
 
 $descuento = 0;
 $monto_total = $subtotal - $descuento;
 
-// Si se especificó un monto pagado, usarlo
-if ($monto_pagado > 0) {
-    $monto_total = $monto_pagado;
-}
-
-// Obtener fecha y hora actual para la salida
-$fecha_salida = date('Y-m-d');
-$hora_salida = date('H:i:s');
-
 // Insertar el pago
 $sql_pago = "INSERT INTO pagos 
-             (id_entrada_vehiculo, fecha_salida, hora_salida, horas_estacionado, tarifa_aplicada, subtotal, descuento, monto_total, metodo_pago, id_operador) 
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+             (id_entrada_vehiculo, fecha_salida, hora_salida, horas_estacionado, minutos_estancia, tarifa_aplicada, subtotal, descuento, monto_total, metodo_pago, id_operador, observaciones) 
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
 $stmt_pago = $conexion->prepare($sql_pago);
 
@@ -133,19 +142,34 @@ if (!$stmt_pago) {
     http_response_code(500);
     echo json_encode([
         'success' => false,
-        'message' => 'Error en la base de datos'
+        'message' => 'Error en la base de datos al crear el pago'
     ]);
     $stmt_buscar->close();
+    $conexion->close();
     exit();
 }
 
-$stmt_pago->bind_param("issddddsi", $id_entrada, $fecha_salida, $hora_salida, $horas_estacionado, $tarifa_por_hora, $subtotal, $descuento, $monto_total, $id_operador);
+$stmt_pago->bind_param(
+    "issdiddddsis",
+    $id_entrada,
+    $fecha_salida,
+    $hora_salida,
+    $horas_estacionado,
+    $minutos_estancia,
+    $tarifa_por_hora,
+    $subtotal,
+    $descuento,
+    $monto_total,
+    $metodo_pago,
+    $id_operador,
+    $observaciones
+);
 
 if (!$stmt_pago->execute()) {
     http_response_code(500);
     echo json_encode([
         'success' => false,
-        'message' => 'Error al registrar el pago'
+        'message' => 'Error al registrar el pago: ' . $stmt_pago->error
     ]);
     $stmt_buscar->close();
     $stmt_pago->close();
@@ -164,25 +188,30 @@ $stmt_actualizar->execute();
 $stmt_actualizar->close();
 
 $stmt_buscar->close();
+$conexion->close();
 
 // Respuesta exitosa
 http_response_code(200);
 echo json_encode([
     'success' => true,
     'message' => 'Salida registrada correctamente',
-    'id_pago' => $id_pago,
-    'id_entrada' => $id_entrada,
-    'placa' => $placa,
-    'tipo_vehiculo' => $tipo_vehiculo,
-    'horas_estacionado' => $horas_estacionado,
-    'tarifa_por_hora' => $tarifa_por_hora,
-    'subtotal' => $subtotal,
-    'descuento' => $descuento,
-    'monto_total' => $monto_total,
-    'metodo_pago' => $metodo_pago,
-    'fecha_salida' => $fecha_salida,
-    'hora_salida' => $hora_salida
+    'pago' => [
+        'id_pago' => $id_pago,
+        'id_entrada' => $id_entrada,
+        'placa' => $placa,
+        'tipo_vehiculo' => $tipo_vehiculo,
+        'fecha_entrada' => $entrada['fecha_entrada'],
+        'hora_entrada' => $entrada['hora_entrada'],
+        'fecha_salida' => $fecha_salida,
+        'hora_salida' => $hora_salida,
+        'horas_estacionado' => $horas_estacionado,
+        'minutos_estancia' => $minutos_estancia,
+        'tarifa_por_hora' => $tarifa_por_hora,
+        'subtotal' => $subtotal,
+        'descuento' => $descuento,
+        'monto_total' => $monto_total,
+        'monto_recibido' => $monto_recibido,
+        'cambio' => max(0, $monto_recibido - $monto_total),
+        'metodo_pago' => $metodo_pago
+    ]
 ]);
-
-$conexion->close();
-?>

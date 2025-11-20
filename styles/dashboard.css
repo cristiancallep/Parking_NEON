@@ -314,23 +314,121 @@ body {
 .vehicle-item:hover {
     background: rgba(255, 255, 255, 0.1);
     transform: translateX(5px);
+    border-color: var(--electric-blue);
 }
 
 .vehicle-info {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    flex: 1;
 }
 
 .vehicle-plate {
-    font-size: 1rem;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--electric-blue);
+    font-family: 'Saira Condensed', sans-serif;
+    letter-spacing: 2px;
+    text-shadow: var(--shadow-blue-sm);
+}
+
+.vehicle-details {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.vehicle-type {
+    font-size: 0.95rem;
     font-weight: 600;
-    color: var(--text-contrast);
+    padding: 0.3rem 0.8rem;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.vehicle-type.tipo-carro {
+    background: rgba(0, 255, 255, 0.15);
+    color: var(--electric-blue);
+    border: 1px solid var(--electric-blue);
+}
+
+.vehicle-type.tipo-moto {
+    background: rgba(255, 0, 255, 0.15);
+    color: var(--magenta-neon);
+    border: 1px solid var(--magenta-neon);
+}
+
+.vehicle-icon {
+    width: 1.2rem;
+    height: 1.2rem;
+    flex-shrink: 0;
+    filter: brightness(0) saturate(100%);
+}
+
+.vehicle-type.tipo-carro .vehicle-icon {
+    filter: brightness(0) saturate(100%) invert(79%) sepia(83%) saturate(2976%) hue-rotate(157deg) brightness(103%) contrast(105%);
+}
+
+.vehicle-type.tipo-moto .vehicle-icon {
+    filter: brightness(0) saturate(100%) invert(18%) sepia(100%) saturate(7466%) hue-rotate(297deg) brightness(104%) contrast(106%);
+}
+
+.time-icon {
+    width: 1rem;
+    height: 1rem;
+    margin: 0 0.25rem;
+    opacity: 0.7;
+}
+
+.obs-icon {
+    width: 1rem;
+    height: 1rem;
+    margin-right: 0.5rem;
+    opacity: 0.7;
+    vertical-align: middle;
+}
+
+.vehicle-color {
+    font-size: 0.9rem;
+    color: var(--text-general);
 }
 
 .vehicle-time {
     font-size: 0.9rem;
     color: var(--text-general);
+}
+
+.vehicle-obs {
+    font-size: 0.85rem;
+    color: var(--text-general);
+    font-style: italic;
+    margin-top: 0.25rem;
+}
+
+.btn-ver-salida {
+    padding: 0.7rem 1.4rem;
+    font-family: 'Saira Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, var(--magenta-neon) 0%, #cc0099 100%);
+    color: var(--bg-dark);
+    box-shadow: var(--shadow-magenta-sm);
+    white-space: nowrap;
+}
+
+.btn-ver-salida:hover {
+    transform: scale(1.05);
+    box-shadow: var(--shadow-magenta-lg);
 }
 
 .btn-ver {
@@ -413,8 +511,9 @@ body {
         gap: 1rem;
     }
     
+    .btn-ver-salida,
     .btn-ver {
-        align-self: flex-end;
+        width: 100%;
     }
     
     .bg-decoration {

@@ -23,4 +23,3 @@ if ($conexion->connect_error) {
 $conexion->set_charset("utf8");
 
 // Aquí la variable $conexion está disponible para todo el backend
-?>

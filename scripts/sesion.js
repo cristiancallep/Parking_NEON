@@ -2,7 +2,7 @@
 window.API_BASE = window.API_BASE || '../backend/api';
 
 // Variable global para almacenar datos del usuario
-let usuarioActual = null;
+window.usuarioActual = null;
 
 // Función para verificar si hay sesión activa
 async function verificarSesion() {
@@ -15,7 +15,7 @@ async function verificarSesion() {
         const resultado = await response.json();
         
         if (resultado.logged_in) {
-            usuarioActual = resultado.usuario;
+            window.usuarioActual = resultado.usuario;
             return true;
         } else {
             // No hay sesión activa, redirigir a login
@@ -31,10 +31,6 @@ async function verificarSesion() {
 
 // Función para cerrar sesión
 async function cerrarSesion() {
-    if (!confirm('¿Estás seguro de que deseas cerrar sesión?')) {
-        return;
-    }
-    
     try {
         const response = await fetch(`${API_BASE}/logout.php`, {
             method: 'POST',
@@ -49,6 +45,8 @@ async function cerrarSesion() {
         }
     } catch (error) {
         console.error('Error al cerrar sesión:', error);
+        // Incluso si hay error, intentar redirigir
+        window.location.href = 'login.html';
     }
 }
 
@@ -61,12 +59,17 @@ function getNombreCompleto() {
 // Función para obtener estadísticas del dashboard
 async function obtenerEstadisticas() {
     try {
+        console.log('Obteniendo estadísticas de:', `${API_BASE}/estadisticas.php`);
         const response = await fetch(`${API_BASE}/estadisticas.php`, {
             method: 'GET',
             credentials: 'include'
         });
         
+        console.log('Response status:', response.status);
+        console.log('Response headers:', response.headers);
+        
         const resultado = await response.json();
+        console.log('Resultado parseado:', resultado);
         
         if (resultado.success) {
             return resultado.estadisticas;
@@ -75,7 +78,7 @@ async function obtenerEstadisticas() {
             return null;
         }
     } catch (error) {
-        console.error('Error:', error);
+        console.error('Error en obtenerEstadisticas():', error);
         return null;
     }
 }
@@ -114,10 +117,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             operadorText.textContent = `Operador: ${getNombreCompleto()}`;
         }
         
-        // Manejar click en botón de logout
-        const logoutBtn = document.querySelector('.btn-logout');
-        if (logoutBtn) {
-            logoutBtn.addEventListener('click', cerrarSesion);
-        }
+        // El manejo del botón de logout se hace en el dashboard.html con el modal
+        // No agregamos listener aquí para evitar duplicados
     }
 });
